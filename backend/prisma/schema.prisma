@@ -1,0 +1,118 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id                      Int                      @id @default(autoincrement())
+  name                    String
+  email                   String                   @unique
+  password                String
+  role                    String
+  createdAt               DateTime                 @default(now())
+  userAssignmentDocuments UserAssignmentDocument[]
+  assignedAssets          Asset[]
+  assignments             AssetAssignment[]
+}
+
+model Category {
+  id       Int        @id @default(autoincrement())
+  name     String
+  parentId Int?
+  parent   Category?  @relation("CategoryHierarchy", fields: [parentId], references: [id])
+  children Category[] @relation("CategoryHierarchy")
+
+  assets Asset[]
+}
+
+model Location {
+  id        Int      @id @default(autoincrement())
+  name      String
+  createdAt DateTime @default(now())
+
+  assets Asset[]
+}
+
+model Asset {
+  id                         Int               @id @default(autoincrement())
+  name                       String
+  brand                      String
+  model                      String
+  serialNumber               String            @unique
+  purchaseDate               DateTime
+  status                     String
+  mainPhoto                  String[]
+  conditionVerificationPhoto String[]
+
+  categoryId     Int
+  locationId     Int
+  assignedUserId Int?
+  category       Category          @relation(fields: [categoryId], references: [id])
+  location       Location          @relation(fields: [locationId], references: [id])
+  assignedUser   User?             @relation(fields: [assignedUserId], references: [id])
+
+  assignments AssetAssignment[]
+  logs        AssetLog[]
+
+  createdAt DateTime @default(now())
+}
+
+model AssetAssignment {
+  id             Int       @id @default(autoincrement())
+  assetId        Int
+  userId         Int
+  assignedAt     DateTime  @default(now())
+  returnedAt     DateTime?
+  conditionPhoto String[]
+
+  asset Asset @relation(fields: [assetId], references: [id])
+  user  User  @relation(fields: [userId], references: [id])
+}
+
+model AssetLog {
+  id         Int      @id @default(autoincrement())
+  assetId    Int
+  actionType String
+  oldValue   Json?
+  newValue   Json?
+  createdAt  DateTime @default(now())
+
+  asset Asset @relation(fields: [assetId], references: [id])
+}
+
+model UserAssignmentDocument {
+  id           Int       @id @default(autoincrement())
+  documentNo   String    @unique
+  userId       Int
+  department   String?
+  deliveryDate DateTime  @default(now())
+  returnDate   DateTime?
+  notes        String?
+  createdAt    DateTime  @default(now())
+
+  // Relations
+  user  User                 @relation(fields: [userId], references: [id])
+  items UserAssignmentItem[]
+}
+
+model UserAssignmentItem {
+  id                   Int       @id @default(autoincrement())
+  assignmentDocumentId Int
+  itemType             String // Zorunlu alan
+
+  // Nullable alanlar
+  brandModel     String?
+  serialNumber   String?
+  imei           String?
+  phoneNumber    String?
+  description    String?
+  purchaseDate   DateTime?
+  warrantyStatus String?
+  returnedAt     DateTime?
+
+  // Relations
+  document UserAssignmentDocument @relation(fields: [assignmentDocumentId], references: [id], onDelete: Cascade)
+}

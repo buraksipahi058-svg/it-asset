@@ -1,0 +1,57 @@
+### 1. Kategori Ekleme
+POST http://localhost:3000/categories
+Content-Type: application/json
+
+{
+  "name": "Dizüstü Bilgisayarlar"
+}
+
+###
+
+### 2. Lokasyon Ekleme
+POST http://localhost:3000/locations
+Content-Type: application/json
+
+{
+  "name": "Merkez Ofis"
+}
+
+###
+
+### 3. Cihaz (Asset) Ekleme
+POST http://localhost:3000/assets
+Content-Type: application/json
+
+{
+  "name": "MacBook Pro M3",
+  "categoryId": 1,
+  "brand": "Apple",
+  "model": "14-inch, 2023",
+  "serialNumber": "SN-MAC-001",
+  "purchaseDate": "2024-01-10",
+  "status": "In Storage",
+  "locationId": 1
+}
+
+###
+
+### 4. Filtreli Arama Testi (Tüm cihazları getirir)
+GET http://localhost:3000/assets?status=In Storage
+
+### 1. Tüm Cihazları Getir (Her şeyi listeler)
+GET http://localhost:3000/assets
+
+### 2. İsimle Arama Testi (İçinde "Mac" geçenleri bulur)
+GET http://localhost:3000/assets?name=Mac
+
+### 3. Duruma Göre Filtre Testi (Sadece depodakileri bulur)
+GET http://localhost:3000/assets?status=In Storage
+
+### Başarılı Login Testi (Admin)
+POST http://localhost:3000/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@test.com",
+  "password": "123456"
+}
