@@ -160,3 +160,13 @@ Eski kayıtlar düzenlenmez ve silinmez. Yeni bir görevden önce son 3 kayıt o
   - Gerçek alan adıyla Let's Encrypt sertifikası alınması denenmedi (yerelde `:80` ile test edildi).
   - Yedekler aynı sunucuda; sunucu dışına kopyalama kurulumu kullanıcıya bırakıldı.
 - **Önerilen sonraki adımlar:** Kullanıcı onayıyla commit ve `main` birleştirmesi (0.1), push sonrası CI'ın izlenmesi; 🕒 maddeler (e-posta bildirimleri, lisans takibi, SSO, S3/MinIO, Sentry, cookie tabanlı oturum) için karar.
+
+## [2026-12-14] Faz 0.1 — Commit ve main birleştirmesi
+- **Ajan / Model:** Claude Code / claude-opus-5-5
+- **Durum:** Tamamlandı (kullanıcı onayıyla); push yapılmadı
+- **Özet:**
+  - Faz 0–6 değişiklikleri `chore/faz-0-temizlik` dalında tek commit olarak kaydedildi (`a3325ba`).
+  - `main` (yalnızca boş README) ile `master` geçmişi ilişkisizdi; `--allow-unrelated-histories` ile birleştirildi (`837473a`). README çakışmasında chore sürümü alındı.
+  - Yüklenen fotoğraflar git'ten çıkarıldı, diskte duruyor.
+- **Doğrulama:** Commit öncesi gizli bilgi taraması temiz; `.env`, `dist`, `node_modules` commit'e girmedi ✅. Birleştirme sonrası `main` ile chore dalı arasında fark yok ✅.
+- **Sonraki adımlar:** Kullanıcı onayıyla `main`'i GitHub'a push etmek ve ilk CI çalışmasını izlemek; varsayılan dal zaten `main`. `master` dalının silinmesi ayrıca kullanıcıya sorulmalı.
