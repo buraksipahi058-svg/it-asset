@@ -183,7 +183,7 @@ frontend/src/
 
 Her adım için **Öneri**: ✅ Ekle (şimdi) · 🕒 Sonra · ❌ Ekleme. Sütunu kendi kararınla güncelle; onaylanan adımları aşağıdaki prompt şablonuyla AI ajana ver.
 
-### Faz 0 — Temizlik ve temel (1–2 gün) — **Durum: uygulandı, `chore/faz-0-temizlik` dalında, commit bekliyor** (0.1 birleştirme commit aşamasında)
+### Faz 0 — Temizlik ve temel (1–2 gün) — **Durum: uygulandı; 0.1 tamam (main ile birleştirildi, push yok)**
 | Adım | İş | Öneri |
 |---|---|---|
 | 0.1 | `master` → `main` birleştir, varsayılan dal `main`; `develop` dalı ve PR akışı | ✅ |
@@ -193,7 +193,7 @@ Her adım için **Öneri**: ✅ Ekle (şimdi) · 🕒 Sonra · ❌ Ekleme. Sütu
 | 0.5 | ESLint + Prettier backend'e, `npm run lint` iki tarafta | ✅ |
 | 0.6 | `docker-compose.yml` (postgres + backend + frontend) | ✅ |
 
-### Faz 1 — Kritik güvenlik (2–3 gün) — **Durum: uygulandı (commit yok)**
+### Faz 1 — Kritik güvenlik (2–3 gün) — **Durum: uygulandı (commit edildi)**
 | Adım | İş | Öneri |
 |---|---|---|
 | 1.1 | `/users` uçlarını Admin'e kilitle, şifreyi hash'le, `password` alanını hiçbir yanıtta döndürme | ✅ |
@@ -205,7 +205,7 @@ Her adım için **Öneri**: ✅ Ekle (şimdi) · 🕒 Sonra · ❌ Ekleme. Sütu
 | 1.7 | PDF şablonunda HTML escape, `--no-sandbox` kaldır, tek tarayıcı örneği | ✅ |
 | 1.8 | Merkezi hata yakalayıcı, `JWT_SECRET` env doğrulama | ✅ |
 
-### Faz 2 — Veri modeli ve iş kuralları (3–5 gün) — **Durum: uygulandı (commit yok)**
+### Faz 2 — Veri modeli ve iş kuralları (3–5 gün) — **Durum: uygulandı (commit edildi)**
 | Adım | İş | Öneri |
 |---|---|---|
 | 2.1 | Enum'lar: `Role`, `AssetStatus`, `ItemType`, `AuditAction` | ✅ |
@@ -216,7 +216,7 @@ Her adım için **Öneri**: ✅ Ekle (şimdi) · 🕒 Sonra · ❌ Ekleme. Sütu
 | 2.6 | `assetTag` otomatik numara, belge no otomatik numara | ✅ |
 | 2.7 | Sayfalama + sıralama + arama standardı (`?page&pageSize&sort`) | ✅ |
 
-### Faz 3 — Backend mimarisi (paralel / kademeli) — **Durum: ✅ maddeler uygulandı (commit yok)**
+### Faz 3 — Backend mimarisi (paralel / kademeli) — **Durum: ✅ maddeler uygulandı (commit edildi)**
 | Adım | İş | Öneri |
 |---|---|---|
 | 3.1 | Katmanlı yapı: route → controller → service → Prisma | ✅ |
@@ -228,7 +228,7 @@ Her adım için **Öneri**: ✅ Ekle (şimdi) · 🕒 Sonra · ❌ Ekleme. Sütu
 | 3.7 | Mikroservislere bölme | ❌ |
 | 3.8 | GraphQL | ❌ |
 
-### Faz 4 — Frontend profesyonelleştirme (4–6 gün) — **Durum: uygulandı, Mantine (commit yok)**
+### Faz 4 — Frontend profesyonelleştirme (4–6 gün) — **Durum: uygulandı, Mantine (commit edildi)**
 | Adım | İş | Öneri |
 |---|---|---|
 | 4.1 | Ortak `api/client`, `VITE_API_URL`, 401 interceptor | ✅ |
@@ -241,7 +241,7 @@ Her adım için **Öneri**: ✅ Ekle (şimdi) · 🕒 Sonra · ❌ Ekleme. Sütu
 | 4.8 | Token'ı `httpOnly` cookie + refresh token'a taşı | 🕒 (Faz 1 sonrası) |
 | 4.9 | Karanlık mod, PWA | 🕒 |
 
-### Faz 5 — Özellikler (Snipe-IT seviyesine yaklaşma) — **Durum: ✅ maddeler uygulandı (commit yok); 🕒 maddeler karar bekliyor**
+### Faz 5 — Özellikler (Snipe-IT seviyesine yaklaşma) — **Durum: ✅ maddeler uygulandı (commit edildi); 🕒 maddeler karar bekliyor**
 | Adım | İş | Öneri |
 |---|---|---|
 | 5.1 | QR kod / barkod etiketi + etiket PDF basımı, QR ile cihaz detayına gitme | ✅ |
@@ -260,7 +260,7 @@ Her adım için **Öneri**: ✅ Ekle (şimdi) · 🕒 Sonra · ❌ Ekleme. Sütu
 | 5.14 | Helpdesk / ticket modülü | ❌ (kapsam dışı) |
 | 5.15 | Çoklu şirket (multi-tenant) | ❌ (ihtiyaç doğana kadar) |
 
-### Faz 6 — Yayına alma — **Durum: ✅ maddeler uygulandı (commit yok); CI GitHub'a push edilmeden çalıştırılmadı; 🕒 maddeler karar bekliyor**
+### Faz 6 — Yayına alma — **Durum: ✅ maddeler uygulandı (commit edildi); CI GitHub'a push edilmeden çalıştırılmadı; 🕒 maddeler karar bekliyor**
 | Adım | İş | Öneri |
 |---|---|---|
 | 6.1 | GitHub Actions: lint + test + build her PR'da | ✅ |
