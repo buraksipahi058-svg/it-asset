@@ -1,0 +1,83 @@
+# Faz 6.1 — Her push ve PR'da backend ve frontend kontrolleri.
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend (lint, typecheck, test, build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: itasset
+          POSTGRES_PASSWORD: itasset
+          POSTGRES_DB: itasset
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U itasset"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      # Testler yalnızca CI'daki geçici veritabanını kullanır
+      TEST_DATABASE_URL: postgresql://itasset:itasset@localhost:5432/itasset_test?schema=public
+      DATABASE_URL: postgresql://itasset:itasset@localhost:5432/itasset?schema=public
+      # Ubuntu 24.04 runner'larında Chromium'un kendi sandbox'ı kapalı user namespace yüzünden açılamaz.
+      # PDF şablonları escape'li, JS kapalı ve ağ erişimi engelli çalışır.
+      PDF_NO_SANDBOX: 'true'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci
+      - run: npx prisma generate
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run format:check
+      - run: npm test
+      - run: npm run build
+
+  frontend:
+    name: Frontend (lint, typecheck, build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run build
+
+  docker:
+    name: Üretim imajları derlenebiliyor mu
+    runs-on: ubuntu-latest
+    needs: [backend, frontend]
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build --target prod -t itasset-backend:ci backend
+      - run: docker build --target prod -t itasset-frontend:ci frontend

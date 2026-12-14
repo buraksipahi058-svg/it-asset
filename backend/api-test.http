@@ -1,57 +1,135 @@
-### 1. Kategori Ekleme
-POST http://localhost:3000/categories
+# VS Code "REST Client" eklentisi ile kullanılır.
+# 1) Önce "Login" isteğini çalıştırın; token otomatik olarak @token değişkenine alınır.
+# 2) Diğer istekler bu token ile gönderilir.
+# Şifre, seed'in geliştirme şifresidir (prisma/seed.ts); üretimde kullanmayın.
+# Tüm uçların listesi: http://localhost:3000/api/v1/docs
+
+@baseUrl = http://localhost:3000/api/v1
+
+### Sağlık kontrolü (kimlik doğrulama gerekmez)
+GET http://localhost:3000/health
+
+### Login (Admin)
+# @name login
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@test.com",
+  "password": "Degistir123!"
+}
+
+###
+@token = {{login.response.body.token}}
+
+### Oturumdaki kullanıcı
+GET {{baseUrl}}/auth/me
+Authorization: Bearer {{token}}
+
+### Kategori ekle
+POST {{baseUrl}}/categories
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
   "name": "Dizüstü Bilgisayarlar"
 }
 
-###
-
-### 2. Lokasyon Ekleme
-POST http://localhost:3000/locations
+### Lokasyon ekle
+POST {{baseUrl}}/locations
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
   "name": "Merkez Ofis"
 }
 
-###
-
-### 3. Cihaz (Asset) Ekleme
-POST http://localhost:3000/assets
+### Cihaz ekle (JSON; fotoğraf için multipart/form-data, alan adı "mainPhoto")
+POST {{baseUrl}}/assets
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
   "name": "MacBook Pro M3",
-  "categoryId": 1,
   "brand": "Apple",
   "model": "14-inch, 2023",
   "serialNumber": "SN-MAC-001",
   "purchaseDate": "2024-01-10",
-  "status": "In Storage",
+  "warrantyEndDate": "2027-01-10",
+  "categoryId": 1,
   "locationId": 1
 }
 
-###
+### Cihaz listesi (sayfalı; q = ad/seri no/demirbaş no araması)
+GET {{baseUrl}}/assets?page=1&pageSize=20&q=Mac
+Authorization: Bearer {{token}}
 
-### 4. Filtreli Arama Testi (Tüm cihazları getirir)
-GET http://localhost:3000/assets?status=In Storage
+### Duruma göre filtre (IN_STORAGE, IN_USE, UNDER_MAINTENANCE, FAULTY, LOST, RETIRED)
+GET {{baseUrl}}/assets?status=IN_STORAGE
+Authorization: Bearer {{token}}
 
-### 1. Tüm Cihazları Getir (Her şeyi listeler)
-GET http://localhost:3000/assets
+### Garantisi 60 gün içinde bitecekler
+GET {{baseUrl}}/assets?warrantyWithinDays=60
+Authorization: Bearer {{token}}
 
-### 2. İsimle Arama Testi (İçinde "Mac" geçenleri bulur)
-GET http://localhost:3000/assets?name=Mac
-
-### 3. Duruma Göre Filtre Testi (Sadece depodakileri bulur)
-GET http://localhost:3000/assets?status=In Storage
-
-### Başarılı Login Testi (Admin)
-POST http://localhost:3000/auth/login
+### Cihazı zimmetle
+POST {{baseUrl}}/assets/1/assign
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
-  "email": "admin@test.com",
-  "password": "123456"
+  "userId": 4,
+  "notes": "Yeni başlayan çalışan"
 }
+
+### Cihazı iade al
+POST {{baseUrl}}/assets/1/return
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "notes": "Sağlam teslim alındı"
+}
+
+### Cihaz geçmişi
+GET {{baseUrl}}/assets/1/history
+Authorization: Bearer {{token}}
+
+### QR kod (PNG)
+GET {{baseUrl}}/assets/1/qr
+Authorization: Bearer {{token}}
+
+### Etiket PDF'i (A4, 3x8)
+GET {{baseUrl}}/assets/labels/pdf?ids=1
+Authorization: Bearer {{token}}
+
+### Bakım kaydı aç
+POST {{baseUrl}}/assets/1/maintenance
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "type": "REPAIR",
+  "title": "Ekran arızası",
+  "vendor": "Yetkili servis"
+}
+
+### Açık bakım kayıtları
+GET {{baseUrl}}/maintenance?status=OPEN
+Authorization: Bearer {{token}}
+
+### Excel dışa aktarma
+GET {{baseUrl}}/assets/export?format=xlsx
+Authorization: Bearer {{token}}
+
+### İçe aktarma şablonu
+GET {{baseUrl}}/assets/import/template
+Authorization: Bearer {{token}}
+
+### Dashboard
+GET {{baseUrl}}/dashboard
+Authorization: Bearer {{token}}
+
+### Denetim kayıtları
+GET {{baseUrl}}/audit-logs?page=1
+Authorization: Bearer {{token}}
