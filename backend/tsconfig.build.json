@@ -1,0 +1,6 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "rootDir": ".", "noEmit": false },
+  "include": ["src/**/*.ts", "prisma/seed.ts", "prisma/create-admin.ts"],
+  "exclude": ["node_modules", "dist", "tests", "**/*.test.ts"]
+}

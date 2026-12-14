@@ -1,0 +1,105 @@
+# Üretim ortamı (Faz 6.2–6.3): PostgreSQL + backend (derlenmiş) + Caddy (HTTPS + SPA) + günlük yedek
+# Kurulum ve ilk yönetici için README'deki "Üretime alma" bölümüne bakın.
+#   cp .env.prod.example .env.prod      (değerleri doldurun)
+#   docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build
+# Veritabanı ve backend dışarıya port açmaz; tek giriş noktası Caddy (80/443).
+
+name: itasset-prod
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?POSTGRES_USER tanimli degil}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD tanimli degil}
+      POSTGRES_DB: ${POSTGRES_DB:-itasset}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: [internal]
+
+  backend:
+    build:
+      context: ./backend
+      target: prod
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-itasset}?schema=public
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET tanimli degil}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-8h}
+      PUBLIC_APP_URL: ${PUBLIC_APP_URL:?PUBLIC_APP_URL tanimli degil (or. https://envanter.sirket.com)}
+      CORS_ORIGINS: ${PUBLIC_APP_URL}
+      # Önünde tek proxy (Caddy) var: rate limit ve denetim kaydı gerçek istemci IP'sini görür
+      TRUST_PROXY: 1
+      # Docker'ın varsayılan seccomp profili Chromium sandbox'ına izin vermez (bkz. README)
+      PDF_NO_SANDBOX: ${PDF_NO_SANDBOX:-true}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      # Yalnızca ilk yönetici oluşturulurken kullanılır (create-admin.js)
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_NAME: ${ADMIN_NAME:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+    volumes:
+      - uploads:/app/uploads
+    networks: [internal]
+
+  web:
+    build:
+      context: ./frontend
+      target: prod
+    restart: unless-stopped
+    depends_on:
+      - backend
+    environment:
+      # Alan adı verilirse Caddy Let's Encrypt sertifikasını otomatik alır.
+      # İç ağda HTTPS'siz deneme için ":80" kullanılabilir.
+      SITE_ADDRESS: ${SITE_ADDRESS:?SITE_ADDRESS tanimli degil (or. envanter.sirket.com)}
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+      - "${HTTPS_PORT:-443}:443/udp"
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+    networks: [internal, public]
+
+  backup:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    entrypoint: ["/bin/sh", "/backup.sh"]
+    environment:
+      PGHOST: db
+      PGUSER: ${POSTGRES_USER}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: ${POSTGRES_DB:-itasset}
+      TZ: ${TZ:-Europe/Istanbul}
+      BACKUP_HOUR: ${BACKUP_HOUR:-02}
+      BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-14}
+    volumes:
+      - ./deploy/backup/backup.sh:/backup.sh:ro
+      - backups:/backups
+    networks: [internal]
+
+networks:
+  # İç ağ internete çıkamaz; db, backend ve yedek yalnızca burada
+  internal:
+    internal: true
+  public:
+
+volumes:
+  pgdata:
+  uploads:
+  caddy_data:
+  caddy_config:
+  backups:

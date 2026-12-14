@@ -1,0 +1,70 @@
+# Geliştirme ortamı: PostgreSQL + backend (tsx watch) + frontend (Vite)
+# Kullanım:
+#   cp .env.example .env        (JWT_SECRET'ı doldurun)
+#   docker compose up --build
+#   docker compose exec backend npm run db:seed   (ilk kurulumda, örnek kullanıcılar)
+# Adresler:
+#   Uygulama:            http://localhost:5173
+#   API dokümantasyonu:  http://localhost:3000/api/v1/docs
+# Üretim için: docker-compose.prod.yml
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-itasset}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-itasset}
+      POSTGRES_DB: ${POSTGRES_DB:-itasset}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-itasset} -d ${POSTGRES_DB:-itasset}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+      target: dev
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-itasset}:${POSTGRES_PASSWORD:-itasset}@db:5432/${POSTGRES_DB:-itasset}?schema=public
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET tanimli degil - .env.example dosyasini .env olarak kopyalayin}
+      NODE_ENV: development
+      CORS_ORIGINS: http://localhost:5173
+      PUBLIC_APP_URL: http://localhost:5173
+      # Docker'ın varsayılan seccomp profili Chromium sandbox'ına izin vermez. Risk; JS kapalı,
+      # ağ istekleri engelli, girdiler kaçışlı ve süreç root olmayan kullanıcıyla çalışarak sınırlanır.
+      PDF_NO_SANDBOX: ${PDF_NO_SANDBOX:-true}
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./backend/uploads:/app/uploads
+      # Kod değişiklikleri konteynere anında yansır (tsx watch)
+      - ./backend/src:/app/src
+      - ./backend/prisma:/app/prisma
+
+  frontend:
+    build:
+      context: ./frontend
+      target: dev
+    restart: unless-stopped
+    depends_on:
+      - backend
+    environment:
+      VITE_PROXY_TARGET: http://backend:3000
+      VITE_USE_POLLING: "true"
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend/src:/app/src
+
+volumes:
+  pgdata:
